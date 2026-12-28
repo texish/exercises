@@ -1,5 +1,14 @@
 module exercises
-import texish.testing.{assertNear, Pages, pagesOf as once, texts}
+
+import texish.testing.{
+  assertKept,
+  breakBetween,
+  lastPageItems as listOf,
+  assertNear,
+  Pages,
+  pagesOf as once,
+  texts,
+}
 
 // The note "(Solution on page N.)" of an exercise, and the text after an exercise that ends in a listing.
 
