@@ -1,8 +1,5 @@
-module tests.packages.pages
-
-import tests.engine.texts
-import tests.layout.assertNear
-import tests.packages.documents.{Pages, once}
+module exercises
+import texish.testing.{assertNear, Pages, pagesOf as once, texts}
 
 // The note "(Solution on page N.)" of an exercise, and the text after an exercise that ends in a listing.
 

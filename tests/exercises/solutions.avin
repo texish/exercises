@@ -1,11 +1,25 @@
-module tests.packages.text
+module exercises
 
 // The `solutions` package: a solution is written beside its exercise, set nowhere there, and printed at the back
 // under the exercise's number, with the page of each given at the other. It rests on `\newrawenvironment`, whose
 // body comes as it was written, and `\scantokens`, which reads a text again.
-import tests.engine.assertNear
-import tests.typeset.Run
 import texish.typeset.TypesetDocument
+
+import texish.testing.{
+  assertHas,
+  assertLacks,
+  assertListedInOrder as assertInOrder,
+  assertNear,
+  ChosenFont,
+  ChosenFonts,
+  marksOn,
+  once,
+  Run,
+  runsIn as runsWithin,
+  settled,
+  sheetTexts,
+  stopped,
+}
 
 private val preamble =
   "\\use{book}\n\\use{math}\n\\use{exercises}\n\\geometry twoside:off\n\\newtheorem within:section {exercise}{Exercise}\n"

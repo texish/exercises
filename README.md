@@ -6,6 +6,12 @@
 \use{exercises}
 ```
 
+It comes with texish. A project with a manifest names it, with the version that it is set with:
+
+```sh
+texish add exercises
+```
+
 ## A small example
 
 ```texish
@@ -33,9 +39,9 @@ This gives "Exercise 1." in bold with its text, and under the heading "Solutions
 \end{exercise}
 ```
 
-An exercise with a number: 1, 2, 3, and in a [`book`](book.md) 1.1, 1.2 within each chapter. The **note** is printed in parentheses. `\label` names it, and `\autoref` prints "Exercise 1".
+An exercise with a number: 1, 2, 3, and in a [`book`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/book.md) 1.1, 1.2 within each chapter. The **note** is printed in parentheses. `\label` names it, and `\autoref` prints "Exercise 1".
 
-`\counterwithin{exercise}{section}` numbers exercises within each section. For other kinds use `\newtheorem` of [`math`](math.md), which this package loads: `\newtheorem style:definition {problem}{Problem}`.
+`\counterwithin{exercise}{section}` numbers exercises within each section. For other kinds use `\newtheorem` of [`math`](https://github.com/texish/math/blob/v1.0.0/README.md), which this package loads: `\newtheorem style:definition {problem}{Problem}`.
 
 ```text
 \begin{solution}
@@ -74,7 +80,7 @@ With `\set solutionmarkers {on}` each exercise says on which page its solution i
 
 ## Settings and styles
 
-[Styling](../../styling.md) explains the names. An exercise itself is styled as a theorem, by `\exercisestyle` and the [settings of `math`](math.md#settings-and-styles).
+[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/reference/../styling.md) explains the names. An exercise itself is styled as a theorem, by `\exercisestyle` and the [settings of `math`](https://github.com/texish/math/blob/v1.0.0/README.md#settings-and-styles).
 
 | Name | What it is | Default |
 |---|---|---|
