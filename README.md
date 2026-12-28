@@ -80,7 +80,7 @@ With `\set solutionmarkers {on}` each exercise says on which page its solution i
 
 ## Settings and styles
 
-[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/reference/../styling.md) explains the names. An exercise itself is styled as a theorem, by `\exercisestyle` and the [settings of `math`](https://github.com/texish/math/blob/v1.0.0/README.md#settings-and-styles).
+[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/styling.md) explains the names. An exercise itself is styled as a theorem, by `\exercisestyle` and the [settings of `math`](https://github.com/texish/math/blob/v1.0.0/README.md#settings-and-styles).
 
 | Name | What it is | Default |
 |---|---|---|

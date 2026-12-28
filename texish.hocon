@@ -3,7 +3,7 @@ package {
   version = "1.0.0"
   license = "ISC"
   texish = "0.0.4"
-  description = "Exercises, with the solutions at the back"
+  description = "Exercises, with their solutions printed together at the back"
 }
 
 packages {
