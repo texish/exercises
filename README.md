@@ -39,7 +39,7 @@ This gives "Exercise 1." in bold with its text, and under the heading "Solutions
 \end{exercise}
 ```
 
-An exercise with a number: 1, 2, 3, and in a [`book`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/book.md) 1.1, 1.2 within each chapter. The **note** is printed in parentheses. `\label` names it, and `\autoref` prints "Exercise 1".
+An exercise with a number: 1, 2, 3, and in a [`book`](https://github.com/texish/book/blob/v1.0.0/README.md) 1.1, 1.2 within each chapter. The **note** is printed in parentheses. `\label` names it, and `\autoref` prints "Exercise 1".
 
 `\counterwithin{exercise}{section}` numbers exercises within each section. For other kinds use `\newtheorem` of [`math`](https://github.com/texish/math/blob/v1.0.0/README.md), which this package loads: `\newtheorem style:definition {problem}{Problem}`.
 
