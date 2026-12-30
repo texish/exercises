@@ -13,8 +13,8 @@ import texish.testing.{
 // The note "(Solution on page N.)" of an exercise, and the text after an exercise that ends in a listing.
 
 private opening(settings: string = "") -> string =
-  "\\use{book}\n\\use{math}\n\\use{exercises}\n\\global\\set solutionmarkers {on}\n"
-    + s"\\newtheorem within:section {exercise}{Exercise}\n$settings\\mainmatter\n\\chapter*{Alpha}\n\n"
+  "\\usepackage{book}\n\\usepackage{math}\n\\usepackage{exercises}\n\\global\\set solutionmarkers {true}\n"
+    + s"\\newtheorem{exercise}{Exercise}[section]\n$settings\\mainmatter\n\\chapter*{Alpha}\n\n"
 
 private val low = opening("\\set vsize {200}\n")
 
@@ -31,7 +31,7 @@ private stays(ending: string, last: string) =
     last,
     "Solution",
     k ->
-      s"${low}filler text\n\n\\eject\nmore text\n\n\\vskip ${k}pt\n${exercise(ending)}$solution\nAFTER text.\n",
+      s"${low}filler text\n\n\\clearpage\nmore text\n\n\\vspace{${k}pt}\n${exercise(ending)}$solution\nAFTER text.\n",
   )
 
 @test("the note of a solution is on the page of the exercise's last line")
@@ -55,7 +55,7 @@ noteSpace()
 @test("a solution without a note leaves the break below the exercise")
 withoutNote()
   val items =
-    listOf(s"$low\\global\\set solutionmarkers {off}\n${exercise()}$solution\nNEXT text\n\n")
+    listOf(s"$low\\global\\set solutionmarkers {false}\n${exercise()}$solution\nNEXT text\n\n")
   assert(breakBetween(items, "EXLAST", "NEXT"))
 
 @test("the note of a solution written in the exercise goes on from its last line")

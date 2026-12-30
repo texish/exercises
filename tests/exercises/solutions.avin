@@ -22,7 +22,7 @@ import texish.testing.{
 }
 
 private val preamble =
-  "\\use{book}\n\\use{math}\n\\use{exercises}\n\\geometry twoside:off\n\\newtheorem within:section {exercise}{Exercise}\n"
+  "\\usepackage{book}\n\\usepackage{math}\n\\usepackage{exercises}\n\\geometry{twoside=false}\n\\newtheorem{exercise}{Exercise}[section]\n"
 
 private val textbook = raw"""
   \mainmatter
@@ -97,16 +97,16 @@ solutionFormula()
   // the exponent is raised
   assert(runs(at + 2).2 < runs(at + 1).2)
 
-@test("with solutionmarkers on, an exercise names the page of its solution, and otherwise does not")
+@test("with solutionmarkers an exercise names the page of its solution, and otherwise does not")
 solutionMarkers()
-  val pages = textbookPages("\\global\\set solutionmarkers {on}\n")
+  val pages = textbookPages("\\global\\set solutionmarkers {true}\n")
   assertHas(pages(0), "(Solutiononpage3.)")
   assertHas(pages(1), "(Solutiononpage3.)")
   assertLacks(textbookPages().init.mkString(""), "Solutiononpage")
 
 @test("a raw environment has its body as written, and it is read again as a document")
 rawEnvironment()
-  val text = sheetTexts(settled("\\newrawenvironment keep {\\global\\set kept {\\rawbody}}\n"
+  val text = sheetTexts(settled("\\newrawenvironment{keep}{\\global\\set kept {\\rawbody}}\n"
     + "\\begin{keep}\\code{a{b}\\c} // not a comment\n\\end{keep}\n"
     + "\\if {\\contains{\\kept}{comment}}KEPTRAW\\fi\n"
     + "BEFORE \\scantokens{\\kept} AFTER")).mkString("")
@@ -125,13 +125,13 @@ solutionFiles()
     \begin{solution}
     SOLCODE
     \codefile{../code/x.avin}
-    \verbatimfile{out.txt}
+    \verbatiminput{out.txt}
     \end{solution}
     """
   val pages = sheetTexts(
     settled(
       preamble
-      + "\\mainmatter\n\\include{chapters/c.texish}\n\\backmatter\n\\chapter{Solutions}\n\\printsolutions\n",
+      + "\\mainmatter\n\\input{chapters/c}\n\\backmatter\n\\chapter{Solutions}\n\\printsolutions\n",
       {
         "chapters/c.texish": chapter,
         "code/x.avin": "CHAPCODE\n",
@@ -145,14 +145,26 @@ solutionFiles()
   for part in ["SOLCODE", "CHAPCODE", "CHAPOUT"] do assertHas(pages.last, part)
   assertLacks(pages.last, "DOCOUT")
 
+@test("the folder of a solution may have a name like a list of options")
+solutionFolder()
+  val pages = sheetTexts(settled(
+    preamble
+      + "\\mainmatter\n\\input{{one, dir=two}/c}\n\\backmatter\n\\chapter{Solutions}\n\\printsolutions\n",
+    {
+      "one, dir=two/c.texish": raw"\chapter{A}\begin{exercise}Do.\end{exercise}\begin{solution}\verbatiminput{out.txt}\end{solution}",
+      "one, dir=two/out.txt": "CHAPOUT\n",
+    },
+  ))
+  assertHas(pages.last, "CHAPOUT")
+
 @test("a raw body knows its directory, and a text can be read again as if from there")
 rawDirectory()
-  val source = "\\newrawenvironment keep {\\global\\set kept {\\rawbody}\\global\\set keptdir {\\rawdir}}\n"
-    + "\\include{sub/part.texish}\n"
+  val source = "\\newrawenvironment{keep}{\\global\\set kept {\\rawbody}\\global\\set keptdir {\\rawdir}}\n"
+    + "\\input{sub/part}\n"
     + "\\scantokens{\\kept}\n"
-    + "\\scantokens dir:{\\keptdir} {\\kept}\n"
+    + "\\scantokens[dir={\\keptdir}]{\\kept}\n"
   val files = {
-    "sub/part.texish": "\\begin{keep}\\verbatimfile{here.txt}\\end{keep}\n",
+    "sub/part.texish": "\\begin{keep}\\verbatiminput{here.txt}\\end{keep}\n",
     "sub/here.txt": "SUBFILE\n",
     "here.txt": "TOPFILE\n",
   }
@@ -161,8 +173,8 @@ rawDirectory()
 // A page with room for a few lines, of which `skip` is taken before an exercise of several lines begins.
 private overFoot(skip: int, setting: string = "") -> TypesetDocument =
   val lines = Vector.fill(6, "Do this once more and say what it costs you.").mkString(" ")
-  settled(s"${preamble}\\set vsize {200}\n$setting\\mainmatter\n\\chapter*{Alpha}\n\\eject\nTop.\n\n\\vskip ${skip}pt\n"
-    + s"\\begin{exercise}\nFIRSTLINE $lines\n\\begin{solution}\nFold.\n\\end{solution}\n\\end{exercise}\n\\vfill\\eject\n\\printsolutions\n")
+  settled(s"${preamble}\\set vsize {200}\n$setting\\mainmatter\n\\chapter*{Alpha}\n\\clearpage\nTop.\n\n\\vspace{${skip}pt}\n"
+    + s"\\begin{exercise}\nFIRSTLINE $lines\n\\begin{solution}\nFold.\n\\end{solution}\n\\end{exercise}\n\\vfill\\clearpage\n\\printsolutions\n")
 
 @test("a solution names the page its exercise begins on, wherever that ends")
 exerciseBeginning()
@@ -177,14 +189,14 @@ exerciseBeginning()
 
 @test("an exercise of no theorem environment has the page its solution is written on")
 exerciseWithoutTheorem()
-  val pages = sheetTexts(settled("\\use{document}\n\\use{math}\n\\use{exercises}\n\\def solutionexercisenumber {7}\n"
-    + "One.\n\n\\vfill\\eject\nDo this.\n\\begin{solution}\nFold.\n\\end{solution}\n\n\\vfill\\eject\n\\printsolutions\n"))
+  val pages = sheetTexts(settled("\\usepackage{document}\n\\usepackage{math}\n\\usepackage{exercises}\n\\renewcommand{\\solutionexercisenumber}{7}\n"
+    + "One.\n\n\\vfill\\clearpage\nDo this.\n\\begin{solution}\nFold.\n\\end{solution}\n\n\\vfill\\clearpage\n\\printsolutions\n"))
   assertHas(pages.last, "Exercise7(page2)")
 
 @test("each theorem has a label of its own, on its first line, and it changes nothing that is set")
 theoremLabels()
-  val pages = sheetTexts(settled(s"$preamble\\newtheorem shares:exercise {lemma}{Lemma}\n\\mainmatter\n\\chapter{A}\n"
-    + "\\begin{exercise}\nOne.\n\\end{exercise}\n\\global\\set first {\\theoremlabel}\n\\vfill\\eject\n"
+  val pages = sheetTexts(settled(s"$preamble\\newtheorem{lemma}[exercise]{Lemma}\n\\mainmatter\n\\chapter{A}\n"
+    + "\\begin{exercise}\nOne.\n\\end{exercise}\n\\global\\set first {\\theoremlabel}\n\\vfill\\clearpage\n"
     + "\\begin{lemma}\nTwo.\n\\end{lemma}\nPages \\pageref{\\first} and \\pageref{\\theoremlabel}, \\ref{\\theoremlabel}.\n"))
   assertHas(pages.mkString("|"), "Pages1and2,1.0.2.")
 
@@ -209,10 +221,16 @@ solutionStyles()
         _ -> fail("a font that does not know its style"))
   val plain = [("bold", 10.0), ("bold", 10.0), ("", 10.0), ("", 10.0)]
   assertEq(look(""), plain)
-  assertEq(look(raw"\def solutiongroupstyle {\itshape}"), plain.updated(0, ("italic", 10.0)))
-  assertEq(look(raw"\def solutionnumberstyle {\itshape}"), plain.updated(1, ("italic", 10.0)))
   assertEq(
-    look(raw"\def solutionstyle {\fontsize{8}}"),
+    look(raw"\renewcommand{\solutiongroupstyle}{\itshape}"),
+    plain.updated(0, ("italic", 10.0)),
+  )
+  assertEq(
+    look(raw"\renewcommand{\solutionnumberstyle}{\itshape}"),
+    plain.updated(1, ("italic", 10.0)),
+  )
+  assertEq(
+    look(raw"\renewcommand{\solutionstyle}{\fontsize{8}}"),
     [("bold", 10.0), ("bold", 8.0), ("", 8.0), ("", 8.0)],
   )
 
@@ -240,23 +258,19 @@ solutionSpaces()
 
 @test("layouts arrange the heading of a chapter's solutions, what begins a solution, and the note at an exercise")
 solutionLayouts()
-  val group = textbookPages(
-    raw"\def solutiongrouplayout name num title {\centerline{[\title|\name|\num]}\hrule}"
-  )
+  val group = textbookPages(raw"\renewcommand{\solutiongrouplayout}[name, num, title]{\centerline{[\title|\name|\num]}\hrule}")
   assertInOrder(group.last, ["[Alpha|Chapter|1]", "Exercise1.1.1", "[Beta|Chapter|2]"])
-  val each = textbookPages(
-    raw"\def solutionlayout name num label {\leftline{\num at \pageref{\label}, \name}}"
-  )
+  val each = textbookPages(raw"\renewcommand{\solutionlayout}[name, num, label]{\leftline{\num at \pageref{\label}, \name}}")
   assertInOrder(each.last, ["1.1.1at1,Exercise", "SOLONE", "2.1.1at2,Exercise", "SOLFOUR"])
   val marker =
-    "\\global\\set solutionmarkers {on}\\def solutionmarkerlayout label { [see \\pageref{\\label}]}"
+    "\\global\\set solutionmarkers {true}\\renewcommand{\\solutionmarkerlayout}[label]{ [see \\pageref{\\label}]}"
   assertHas(textbookPages(marker)(0), "[see3]")
 
 @test("the heading of solutions of a chapter without a number has no name or number")
 unnumberedGroup()
   val pages = sheetTexts(settled(preamble
     + "\\mainmatter\n\\chapter*{Loose}\n\\begin{exercise}\nDo.\n\\end{exercise}\n\\begin{solution}\nSOL\n\\end{solution}\n\\backmatter\n\\chapter{Solutions}\n"
-    + "\\def solutiongrouplayout name num title {\\leftline{(\\name/\\if {given(num)}yes\\else no\\fi/\\title)}}\n\\printsolutions\n"))
+    + "\\renewcommand{\\solutiongrouplayout}[name, num, title]{\\leftline{(\\name/\\if {given(num)}yes\\else no\\fi/\\title)}}\n\\printsolutions\n"))
   assertHas(pages.last, "(/no/Loose)")
   // nor the number of the chapter before it
   val after = textbook.replace("\\chapter{Beta}", "\\chapter*{Beta}")
@@ -269,31 +283,35 @@ unnumberedGroup()
 )
 solutionNames()
   val problem = "\\newtheorem{problem}{Problem}\n\\begin{problem}\nDo.\n\\end{problem}\n\\begin{solution}\nSOL\n\\end{solution}\n\\printsolutions\n"
-  val setup = "\\use{document}\\use{math}\\use{exercises}\n"
+  val setup = "\\usepackage{document}\\usepackage{math}\\usepackage{exercises}\n"
   assertHas(sheetTexts(settled(setup + problem)).last, "Problem1(page1)SOL")
-  val words = "\\global\\set solutionmarkers {on}\\def solutionpagename {Seite}\\def solutionmarkername {Antwort auf Seite}\n"
+  val words = "\\global\\set solutionmarkers {true}\\renewcommand{\\solutionpagename}{Seite}\\renewcommand{\\solutionmarkername}{Antwort auf Seite}\n"
   val pages = sheetTexts(settled(setup + words + problem)).last
   assertInOrder(pages, ["(AntwortaufSeite1.)", "Problem1(Seite1)SOL"])
-  val bare = "\\def exercisename {Aufgabe}\\def solutionexercisenumber {7}\n\\begin{solution}\nSOL\n\\end{solution}\n\\printsolutions\n"
+  val bare = "\\renewcommand{\\exercisename}{Aufgabe}\\renewcommand{\\solutionexercisenumber}{7}\n\\begin{solution}\nSOL\n\\end{solution}\n\\printsolutions\n"
   assertHas(sheetTexts(settled(setup + bare)).last, "Aufgabe7(page1)SOL")
 
 @test("what a solution defines ends with it")
 solutionScope()
-  val source = "\\use{document}\\use{math}\\use{exercises}\\def word {OUTER}\\def solutionexercisenumber {1}\n"
-    + "\\begin{solution}\n\\def word {INNER}\\word\n\\end{solution}\n\\begin{solution}\n\\word\n\\end{solution}\n\\printsolutions\n"
+  val source = "\\usepackage{document}\\usepackage{math}\\usepackage{exercises}\\newcommand{\\word}{OUTER}\\renewcommand{\\solutionexercisenumber}{1}\n"
+    + "\\begin{solution}\n\\renewcommand{\\word}{INNER}\\word\n\\end{solution}\n\\begin{solution}\n\\word\n\\end{solution}\n\\printsolutions\n"
   assertInOrder(sheetTexts(settled(source)).last, ["INNER", "OUTER"])
 
 @test("exercise is ready, numbered through a document and in each chapter of a book")
 readyExercise()
   val body = "\\begin{exercise}\nDo.\n\\end{exercise}\n\\begin{solution}\nSOL\n\\end{solution}\n\\printsolutions\n"
-  assertHas(sheetTexts(settled("\\use{document}\\use{exercises}\n" + body)).last, "Exercise1.Do.")
-  val chapters = "\\use{book}\\use{exercises}\n\\mainmatter\n\\chapter{A}\n\\chapter{B}\n"
+  assertHas(
+    sheetTexts(settled("\\usepackage{document}\\usepackage{exercises}\n" + body)).last,
+    "Exercise1.Do.",
+  )
+  val chapters =
+    "\\usepackage{book}\\usepackage{exercises}\n\\mainmatter\n\\chapter{A}\n\\chapter{B}\n"
   assertHas(sheetTexts(settled(chapters + body)).mkString(""), "Exercise2.1.Do.")
 
 @test("a solution of nothing, a wrong switch and no solutions to print are told of")
 solutionMistakes()
   val solution = "\\begin{solution}\nSOL\n\\end{solution}\n"
-  val setup = "\\use{document}\\use{exercises}\n"
+  val setup = "\\usepackage{document}\\usepackage{exercises}\n"
   assertEq(
     stopped(setup + solution),
     raw"\begin{solution}: there is no exercise before it that it could be the solution of",
@@ -302,7 +320,7 @@ solutionMistakes()
     stopped(setup
       + "\\set solutionmarkers {yes}\\begin{exercise}\nDo.\n\\end{exercise}\n"
       + solution),
-    raw"\begin{solution}: solutionmarkers is on or off, not 'yes'",
+    raw"\begin{solution}: solutionmarkers is true or false, not 'yes'",
   )
   val run = once(setup + "x\\printsolutions")
   assert(

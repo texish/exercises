@@ -1,11 +1,11 @@
 package {
   name = "exercises"
-  version = "1.0.0"
+  version = "1.1.0"
   license = "ISC"
-  texish = "0.0.4"
+  texish = "0.0.5"
   description = "Exercises, with their solutions printed together at the back"
 }
 
 packages {
-  math = "1.0.0"
+  math = "1.1.0"
 }

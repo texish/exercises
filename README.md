@@ -3,7 +3,7 @@
 `exercises` sets exercises, and prints their solutions together in another place, as at the back of a book.
 
 ```text
-\use{exercises}
+\usepackage{exercises}
 ```
 
 It comes with texish. A project with a manifest names it, with the version that it is set with:
@@ -15,8 +15,8 @@ texish add exercises
 ## A small example
 
 ```texish
-\use{document}
-\use{exercises}
+\usepackage{document}
+\usepackage{exercises}
 
 \begin{exercise}\label{reverse}
 Write a function that reverses a list.
@@ -39,9 +39,9 @@ This gives "Exercise 1." in bold with its text, and under the heading "Solutions
 \end{exercise}
 ```
 
-An exercise with a number: 1, 2, 3, and in a [`book`](https://github.com/texish/book/blob/v1.0.0/README.md) 1.1, 1.2 within each chapter. The **note** is printed in parentheses. `\label` names it, and `\autoref` prints "Exercise 1".
+An exercise with a number: 1, 2, 3, and in a [`book`](https://github.com/texish/book/blob/v1.1.0/README.md) 1.1, 1.2 within each chapter. The **note** is printed in parentheses. `\label` names it, and `\autoref` prints "Exercise 1".
 
-`\counterwithin{exercise}{section}` numbers exercises within each section. For other kinds use `\newtheorem` of [`math`](https://github.com/texish/math/blob/v1.0.0/README.md), which this package loads: `\newtheorem style:definition {problem}{Problem}`.
+`\counterwithin{exercise}{section}` numbers exercises within each section. For other kinds use `\newtheorem` of [`math`](https://github.com/texish/math/blob/v1.1.0/README.md), which this package loads: `\newtheorem{problem}{Problem}`, after `\theoremstyle{definition}` for an upright text.
 
 ```text
 \begin{solution}
@@ -58,8 +58,8 @@ Written after its exercise, or in it at the end. Nothing is printed there. The t
 Prints all solutions that stand before it, in order. In a book they are under a heading for each chapter. An exercise without a solution is left out.
 
 ```texish
-\use{book}
-\set solutionmarkers {on}
+\usepackage{book}
+\set solutionmarkers {true}
 \mainmatter
 \chapter{Lists}
 \begin{exercise}
@@ -76,25 +76,25 @@ def rev(xs): return xs[::-1]
 \printsolutions
 ```
 
-With `\set solutionmarkers {on}` each exercise says on which page its solution is. For that to go on in the last line of the exercise, write the solution inside it.
+With `\set solutionmarkers {true}` each exercise says on which page its solution is. For that to go on in the last line of the exercise, write the solution inside it.
 
 ## Settings and styles
 
-[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/styling.md) explains the names. An exercise itself is styled as a theorem, by `\exercisestyle` and the [settings of `math`](https://github.com/texish/math/blob/v1.0.0/README.md#settings-and-styles).
+[Styling](https://github.com/texish/texish/blob/v0.0.5/docs/styling.md) explains the names. An exercise itself is styled as a theorem, by `\exercisestyle` and the [settings of `math`](https://github.com/texish/math/blob/v1.1.0/README.md#settings-and-styles).
 
 | Name | What it is | Default |
 |---|---|---|
-| `solutionmarkers` | `on` or `off`: a note at the exercise with the page of its solution | `off` |
+| `solutionmarkers` | `true` or `false`: a note at the exercise with the page of its solution | `false` |
 | `\solutionmarkerstyle` | that note | italic |
-| `\solutionmarkerlayout label` | its arrangement | (Solution on page 9.) |
+| `\solutionmarkerlayout{label}` | its arrangement | (Solution on page 9.) |
 | `solutiongroupabove`, `solutiongroupbelow` | the space around the heading of a chapter's solutions | 14pt plus 4pt; 4pt |
-| `\solutiongroupstyle` | that heading | `headingfont`, bold |
-| `\solutiongrouplayout name num title` | its arrangement | Chapter 1 · Lists |
+| `\solutiongroupstyle` | that heading | `\headingfont`, bold |
+| `\solutiongrouplayout{name}{num}{title}` | its arrangement | Chapter 1 · Lists |
 | `solutionabove` | the space above each solution | 6pt plus 2pt |
 | `\solutionstyle` | a solution | nothing |
 | `\solutionnumberstyle` | the name and number it begins with | bold |
 | `\solutionlabelsep` | the space after these and the page | 1em |
-| `\solutionlayout name num label` | their arrangement; `\pageref{\label}` is the page | Exercise 1.1 (page 5) |
+| `\solutionlayout{name}{num}{label}` | their arrangement; `\pageref{\label}` is the page | Exercise 1.1 (page 5) |
 | `\exercisename`, `\solutionpagename`, `\solutionmarkername` | the words | Exercise, page, Solution on page |
 
 ## Messages
