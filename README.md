@@ -87,7 +87,7 @@ With `\set solutionmarkers {true}` each exercise says on which page its solution
 | `solutionmarkers` | `true` or `false`: a note at the exercise with the page of its solution | `false` |
 | `\solutionmarkerstyle` | that note | italic |
 | `\solutionmarkerlayout{label}` | its arrangement | (Solution on page 9.) |
-| `solutiongroupabove`, `solutiongroupbelow` | the space around the heading of a chapter's solutions | 14pt plus 4pt; 4pt |
+| `solutiongroupabove`, `solutiongroupbelow` | the space around the heading of a chapter's solutions | that above a section; 4pt |
 | `\solutiongroupstyle` | that heading | `\headingfont`, bold |
 | `\solutiongrouplayout{name}{num}{title}` | its arrangement | Chapter 1 · Lists |
 | `solutionabove` | the space above each solution | 6pt plus 2pt |

@@ -49,7 +49,8 @@
 // How the solutions look is in these (docs/styling.md says how such names are formed):
 //
 //   solutiongroupabove, solutiongroupbelow   the space around the heading of a chapter's
-//                              solutions: 14pt plus 4pt, and 4pt
+//                              solutions: that above a section, and 4pt. Straight under a heading
+//                              it has the space below that alone
 //   \solutiongroupstyle        how that heading is set: bold
 //   \solutiongrouplayout{name}{num}{title}
 //                              how it is arranged: "Chapter", "8" and the title of the
@@ -84,7 +85,7 @@
 
 \newcommand{\solutionexercisename}{\if {given(theoremword)}\theoremword\else\exercisename\fi}
 
-\set solutiongroupabove {14pt plus 4pt}
+\newcommand{\solutiongroupabove}{\sectionabove}
 \set solutiongroupbelow {4pt}
 \newcommand{\solutiongroupstyle}{\headingfont\bfseries}
 \newcommand{\solutiongrouplayout}[name, num, title]{
@@ -172,7 +173,7 @@
 // markup, without the footnotes and labels of the heading, and then each solution, in a group: what one defines ends with it.
 \newcommand{\solutionGroup}[name, num, title]{
   \par
-  \addheadingskip\solutiongroupabove
+  \addvspace\solutiongroupabove
   \headingset{\solutiongrouplayout{\name}{\num}{\reprint{\scantokens{\title}}}}
   \addvspace\solutiongroupbelow
 }
